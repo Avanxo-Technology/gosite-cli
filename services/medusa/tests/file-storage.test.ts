@@ -50,6 +50,22 @@ test("S3_ACL is passed through when set", () => {
   assert.equal(providerOptions(s3FileModule({ ...s3Env, S3_ACL: "private" })).acl, "private")
 })
 
+test("S3_ACL off is the boolean false, so no ACL is sent", () => {
+  for (const value of ["false", "FALSE", " false ", "no", "0", "off"]) {
+    assert.equal(providerOptions(s3FileModule({ ...s3Env, S3_ACL: value })).acl, false, value)
+  }
+})
+
+test("S3_ACL on is public-read", () => {
+  for (const value of ["true", "True", "yes", "1", "on"]) {
+    assert.equal(providerOptions(s3FileModule({ ...s3Env, S3_ACL: value })).acl, "public-read", value)
+  }
+})
+
+test("S3_ACL empty keeps the provider's default", () => {
+  assert.equal("acl" in providerOptions(s3FileModule({ ...s3Env, S3_ACL: " " })), false)
+})
+
 test("S3 without a public URL is a configuration error", () => {
   assert.throws(() => s3FileModule({ ...s3Env, S3_PUBLIC_URL: "" }), /S3_PUBLIC_URL is required/)
 })
