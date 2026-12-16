@@ -104,6 +104,11 @@ services:
       - REDIS_URL=${REDIS_URL}
       - COCKPIT_URL=http://__PROJECT__-prod-cms:80
       - COCKPIT_API_TOKEN=${COCKPIT_API_TOKEN}
+      # CMS images are linked from S3_PUBLIC_URL + S3_PREFIX, the folder the
+      # CMS uploads to.
+      - STORAGE_ADAPTER=${STORAGE_ADAPTER:-local}
+      - S3_PUBLIC_URL=${S3_PUBLIC_URL}
+      - S3_PREFIX=${S3_PREFIX}
       # The site's public origin (https://example.com): canonical links and
       # absolute og:image URLs of the blog. Empty leaves them relative.
       - SITE_URL=${SITE_URL:-}

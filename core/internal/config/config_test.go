@@ -28,3 +28,26 @@ func TestEnvironmentsNeverShareCachePrefix(t *testing.T) {
 		t.Fatalf("production and qa share %q", prod.CacheKeyPrefix())
 	}
 }
+
+func TestAssetBaseURL(t *testing.T) {
+	tests := []struct {
+		name, adapter, publicURL, prefix, want string
+	}{
+		{"local storage", "local", "https://cdn.test", "prod", "/storage/uploads"},
+		{"s3 without a public URL", "s3", " ", "prod", "/storage/uploads"},
+		{"no prefix", "s3", "https://cdn.test/assets/", "", "https://cdn.test/assets"},
+		{"prefix is added", "s3", "https://cdn.test", "prod", "https://cdn.test/prod"},
+		{"slashes around the prefix", "s3", "https://cdn.test/", "/prod/", "https://cdn.test/prod"},
+		{"nested prefix", "s3", "https://cdn.test", "aldu/prod", "https://cdn.test/aldu/prod"},
+		{"public URL already has it", "s3", "https://cdn.test/prod/", "prod", "https://cdn.test/prod"},
+		{"a longer folder is not the prefix", "s3", "https://cdn.test/preprod", "prod", "https://cdn.test/preprod/prod"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := Config{StorageAdapter: tt.adapter, S3PublicURL: tt.publicURL, S3Prefix: tt.prefix}
+			if got := c.AssetBaseURL(); got != tt.want {
+				t.Fatalf("AssetBaseURL() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}

@@ -30,7 +30,8 @@ S3_VERIFY=false
 # Public base for CMS asset URLs (used when STORAGE_ADAPTER=s3). For local
 # MinIO this is the HTTPS Traefik route (minio.__TLD__), so the app and the
 # browser load assets CDN-style instead of through the /storage/uploads proxy.
-# In production point this at a CDN or bucket endpoint.
+# In production point this at a CDN or bucket endpoint. S3_PREFIX is added to
+# it, unless it already ends with the prefix.
 S3_PUBLIC_URL=https://minio.__TLD__/assets
 
 # Outgoing e-mail from the CMS (Forms notifications, password resets) and, with

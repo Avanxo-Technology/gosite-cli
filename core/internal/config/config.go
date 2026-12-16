@@ -17,6 +17,8 @@ type Config struct {
 	Environment    string
 	StorageAdapter string
 	S3PublicURL    string
+	// S3Prefix is the folder of the bucket the CMS uploads to (S3_PREFIX).
+	S3Prefix string
 
 	// SiteURL is the site's own public origin, e.g. https://example.com. Used
 	// to build absolute URLs a page cannot infer from the request alone -
@@ -46,6 +48,7 @@ func Load() Config {
 		Environment:    os.Getenv("APP_ENV"),
 		StorageAdapter: env("STORAGE_ADAPTER", "local"),
 		S3PublicURL:    os.Getenv("S3_PUBLIC_URL"),
+		S3Prefix:       os.Getenv("S3_PREFIX"),
 		SiteURL:        strings.TrimRight(os.Getenv("SITE_URL"), "/"),
 		BasicAuth:      strings.TrimSpace(os.Getenv("HTTP_BASIC_CREDENTIALS")),
 	}
@@ -68,10 +71,17 @@ func (c Config) StateKeyPrefix() string { return c.Project + ":app:" }
 // AssetBaseURL is the base used to build browser-reachable URLs for CMS asset
 // paths. With S3 storage the assets live on a public bucket/endpoint, so the
 // page points at it directly (CDN-style) instead of proxying through this app.
+// The CMS stores its files under S3_PREFIX, so the base ends with it; a public
+// URL that already ends with the prefix is used as it is.
 // Without S3 the base is the local /storage/uploads mount that router.go serves.
 func (c Config) AssetBaseURL() string {
-	if c.StorageAdapter == "s3" && strings.TrimSpace(c.S3PublicURL) != "" {
-		return strings.TrimRight(c.S3PublicURL, "/")
+	base := strings.TrimRight(strings.TrimSpace(c.S3PublicURL), "/")
+	if c.StorageAdapter == "s3" && base != "" {
+		prefix := strings.Trim(strings.TrimSpace(c.S3Prefix), "/")
+		if prefix == "" || strings.HasSuffix(base, "/"+prefix) {
+			return base
+		}
+		return base + "/" + prefix
 	}
 	return "/storage/uploads"
 }

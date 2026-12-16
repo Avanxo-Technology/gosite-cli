@@ -1049,3 +1049,20 @@ the file is 0600 starts. Coolify builds from a git checkout and was not
 affected.
 
 Legacy sites: nothing changes.
+
+## → 0.75.4 — S3_PREFIX in image URLs
+
+**Thin sites:** `gosite upgrade <site>`. The app, the CMS and Medusa link
+files from `S3_PUBLIC_URL` + `S3_PREFIX`. Both forms of `S3_PUBLIC_URL` work:
+`https://cdn.example.com` and `https://cdn.example.com/<prefix>`. Purge the
+site's cache after the deploy.
+
+- **A CDN whose origin path already is the prefix** (CloudFront "Origin path"
+  `/prod`): CMS images would now get the prefix twice. Remove the origin path.
+- **A bucket with the same name as the prefix**, in a path-style URL
+  (`https://host/prod` with `S3_PREFIX=prod`): the bucket's name is taken for
+  the prefix. Use `https://host/prod/prod`.
+- Medusa stores each product image's full URL when it is uploaded. Images
+  uploaded with a wrong `S3_PUBLIC_URL` keep the wrong URL: upload them again.
+
+Legacy sites: nothing changes in the app or the CMS.
