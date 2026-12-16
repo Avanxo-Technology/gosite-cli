@@ -30,6 +30,21 @@ if (!function_exists('gosite_env_flag')) {
     }
 }
 
+if (!function_exists('gosite_asset_base')) {
+    // The public base of the CMS's uploads: the public URL plus the prefix,
+    // which is not repeated when the URL already ends with it. The site and
+    // Medusa read S3_PUBLIC_URL and S3_PREFIX the same way.
+    function gosite_asset_base(string $publicURL, string $prefix): string
+    {
+        $base = rtrim(trim($publicURL), '/');
+        $prefix = trim(trim($prefix), '/');
+        if ($base === '' || $prefix === '' || str_ends_with($base, '/' . $prefix)) {
+            return $base;
+        }
+        return $base . '/' . $prefix;
+    }
+}
+
 if (!function_exists('gosite_sec_key')) {
     // Returns COCKPIT_SEC_KEY, and stops the CMS (HTTP 503, message in the
     // log) when it is empty or still the template placeholder. There is no
@@ -238,7 +253,8 @@ if (getenv('STORAGE_ADAPTER') === 's3') {
             // local MinIO, a CDN or bucket endpoint in production. When unset
             // the addon keeps Cockpit's own /storage/uploads proxy (which only
             // works while files stay on disk).
-            'public_url' => getenv('S3_PUBLIC_URL') ?: '',
+            // S3_PREFIX is added unless the URL already ends with it.
+            'public_url' => gosite_asset_base(getenv('S3_PUBLIC_URL') ?: '', getenv('S3_PREFIX') ?: ''),
         ],
     ];
 

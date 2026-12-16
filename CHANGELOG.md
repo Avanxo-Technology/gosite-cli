@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.75.4
+
+### S3_PREFIX in the site's and the CMS's image URLs
+
+- **Fixed: the site and the CMS left `S3_PREFIX` out of image URLs.** The CMS
+  uploads under the prefix, but its images were linked from `S3_PUBLIC_URL`
+  alone, so the URL had to carry the prefix by hand. Medusa adds the prefix
+  itself, so no single value worked for both. The app, the CMS and Medusa now
+  read both variables the same way: the prefix is added, and it is not
+  repeated when `S3_PUBLIC_URL` already ends with it.
+- **Fixed: the QA and production composes did not pass `S3_PREFIX` to the
+  app**, and production did not pass `STORAGE_ADAPTER` or `S3_PUBLIC_URL`.
+- **Upgrade:** `gosite upgrade <site>`. See MIGRATIONS.md, "0.75.4".
+
 ## 0.75.3
 
 ### Medusa uploads on buckets with ACLs disabled

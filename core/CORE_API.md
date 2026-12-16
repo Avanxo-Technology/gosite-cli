@@ -231,7 +231,10 @@ Fragments and IDs a theme must keep:
 
 `GOSITE_PROJECT` (Redis namespace and CMS service name), `PORT`, `REDIS_URL`,
 `COCKPIT_URL`, `COCKPIT_API_TOKEN`, `APP_ENV`, `STORAGE_ADAPTER`,
-`S3_PUBLIC_URL`, `SITE_URL`, `GOSITE_CONFIG`.
+`S3_PUBLIC_URL`, `S3_PREFIX`, `SITE_URL`, `GOSITE_CONFIG`.
+
+CMS assets are served from `S3_PUBLIC_URL` + `S3_PREFIX`. A public URL that
+already ends with the prefix is used as it is.
 
 ## Deprecation policy
 

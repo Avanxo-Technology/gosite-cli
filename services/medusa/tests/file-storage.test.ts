@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { s3FileModule, s3Prefix } from "../src/lib/file-storage.ts"
+import { fileURL, s3FileModule, s3Prefix } from "../src/lib/file-storage.ts"
 
 const s3Env = {
   STORAGE_ADAPTER: "s3",
@@ -68,6 +68,13 @@ test("S3_ACL empty keeps the provider's default", () => {
 
 test("S3 without a public URL is a configuration error", () => {
   assert.throws(() => s3FileModule({ ...s3Env, S3_PUBLIC_URL: "" }), /S3_PUBLIC_URL is required/)
+})
+
+test("the public URL works with or without the site's prefix", () => {
+  assert.equal(fileURL("https://cdn.test/", undefined), "https://cdn.test")
+  assert.equal(fileURL("https://cdn.test", "prod"), "https://cdn.test")
+  assert.equal(fileURL("https://cdn.test/prod/", "/prod/"), "https://cdn.test")
+  assert.equal(fileURL("https://cdn.test/preprod", "prod"), "https://cdn.test/preprod")
 })
 
 test("the site's prefix is kept in front of medusa/", () => {

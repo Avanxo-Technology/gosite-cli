@@ -98,8 +98,11 @@ services:
       - REDIS_URL=${REDIS_URL}
       - COCKPIT_URL=http://__PROJECT__-qa-cms:80
       - COCKPIT_API_TOKEN=${COCKPIT_API_TOKEN}
+      # CMS images are linked from S3_PUBLIC_URL + S3_PREFIX, the folder the
+      # CMS uploads to.
       - STORAGE_ADAPTER=${STORAGE_ADAPTER:-local}
       - S3_PUBLIC_URL=${S3_PUBLIC_URL}
+      - S3_PREFIX=${S3_PREFIX:-qa}
       # "user:password": every request needs it and every answer carries
       # X-Robots-Tag: noindex, so QA stays out of search engines. Empty
       # leaves QA public.

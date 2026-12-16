@@ -36,7 +36,7 @@ export function s3FileModule(env: Env): Record<string, unknown> | null {
   }
 
   const options: Record<string, unknown> = {
-    file_url: publicURL.replace(/\/+$/, ""),
+    file_url: fileURL(publicURL, env.S3_PREFIX),
     access_key_id: key,
     secret_access_key: secret,
     region: env.S3_REGION?.trim() || "us-east-1",
@@ -81,6 +81,15 @@ export function s3Acl(value: string | undefined): string | false | undefined {
     default:
       return acl
   }
+}
+
+// fileURL is the bucket's public base without the site's prefix: the provider
+// adds the file's whole key, prefix included. S3_PUBLIC_URL may carry the
+// prefix or not, as in the site and the CMS.
+export function fileURL(publicURL: string, sitePrefix: string | undefined): string {
+  const base = publicURL.trim().replace(/\/+$/, "")
+  const prefix = (sitePrefix ?? "").trim().replace(/^\/+|\/+$/g, "")
+  return prefix && base.endsWith(`/${prefix}`) ? base.slice(0, -(prefix.length + 1)) : base
 }
 
 // s3Prefix joins the site's S3_PREFIX and Medusa's folder: "" -> "medusa/",
