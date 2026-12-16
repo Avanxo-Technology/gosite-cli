@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.75.3
+
+### Medusa uploads on buckets with ACLs disabled
+
+- **Fixed: `S3_ACL=false` broke Medusa's uploads.** Medusa got the text
+  "false" as the ACL's name and S3 refused the upload. `false`, `no`, `0` and
+  `off` now send no ACL; `true`, `yes`, `1` and `on` send `public-read`, as in
+  the CMS (any letter case). Any other value is still sent as the ACL's name.
+- **Unset is not "off" in Medusa:** it sends `public-read` for product images.
+  A bucket with ACLs disabled needs `S3_ACL=false`.
+- **Upgrade:** use `gosite-medusa:0.75.3`. No data migration.
+
 ## 0.75.2
 
 ### gosite.yml readable in the app image

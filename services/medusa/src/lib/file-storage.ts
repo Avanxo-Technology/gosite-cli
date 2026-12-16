@@ -45,8 +45,8 @@ export function s3FileModule(env: Env): Record<string, unknown> | null {
     prefix: s3Prefix(env.S3_PREFIX),
     additional_client_config: clientConfig,
   }
-  const acl = env.S3_ACL?.trim()
-  if (acl) {
+  const acl = s3Acl(env.S3_ACL)
+  if (acl !== undefined) {
     options.acl = acl
   }
 
@@ -55,6 +55,31 @@ export function s3FileModule(env: Env): Record<string, unknown> | null {
     options: {
       providers: [{ resolve: "@medusajs/medusa/file-s3", id: "s3", options }],
     },
+  }
+}
+
+// s3Acl reads S3_ACL with the words the CMS accepts (gosite_env_flag). "Off" is
+// the boolean false: the provider then sends no ACL, which a bucket with ACLs
+// disabled requires. "On" is public-read. Anything else is a canned ACL name.
+// Unset leaves the provider's default: public-read or private, by file.
+export function s3Acl(value: string | undefined): string | false | undefined {
+  const acl = value?.trim()
+  if (!acl) {
+    return undefined
+  }
+  switch (acl.toLowerCase()) {
+    case "false":
+    case "no":
+    case "0":
+    case "off":
+      return false
+    case "true":
+    case "yes":
+    case "1":
+    case "on":
+      return "public-read"
+    default:
+      return acl
   }
 }
 
